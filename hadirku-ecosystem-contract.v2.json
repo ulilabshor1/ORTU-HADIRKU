@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "2.0",
+  "contractName": "HADIRKU Ecosystem Integration Contract — Parent App Edition",
+  "updatedAt": "2026-12-21T00:00:00.000Z",
+  "identity": {
+    "schoolCode": "SDN4KRO",
+    "schoolName": "SD Negeri 4 Kronggen",
+    "tagline": "Towards Literate School - Go Green-School",
+    "sourceAppId": "parent-app",
+    "supportedApps": [
+      "parent-app",
+      "hadirku-student-app",
+      "teacher-app",
+      "operator-app"
+    ],
+    "pairingKeys": {
+      "schoolCode": "Wajib cocok di semua aplikasi agar data antar-sekolah tidak tertukar",
+      "studentId": "ID unik internal siswa",
+      "nis": "Nomor Induk Siswa (rollNumber) — kunci utama penautan akun Orang Tua & Anak",
+      "className": "Kelas siswa (mis. 1A, 4A) — kunci filter untuk Aplikasi Guru Kelas"
+    }
+  },
+  "broadcastChannel": {
+    "channelName": "hadirku_ecosystem_v2",
+    "usage": "Sinkronisasi real-time lokal antar-tab di browser/perangkat yang sama sebelum Cloud Hub aktif",
+    "publishExample": "const ch = new BroadcastChannel('hadirku_ecosystem_v2'); ch.postMessage(event); ch.close();",
+    "subscribeFilter": {
+      "parentAppListensTo": ["hadirku-student-app", "teacher-app", "operator-app"],
+      "studentAppListensTo": ["parent-app", "teacher-app", "operator-app"],
+      "teacherAppListensTo": ["hadirku-student-app", "parent-app", "operator-app"],
+      "operatorAppListensTo": ["hadirku-student-app", "parent-app", "teacher-app"]
+    }
+  },
+  "restApiContract": {
+    "defaultHubUrl": "https://hub.hadirku-digital.com",
+    "push": {
+      "method": "POST",
+      "path": "/api/v2/ecosystem/push",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer <HUB_TOKEN>",
+        "X-School-Code": "SDN4KRO"
+      }
+    },
+    "pull": {
+      "method": "GET",
+      "path": "/api/v2/ecosystem/pull?schoolCode=SDN4KRO",
+      "headers": {
+        "Authorization": "Bearer <HUB_TOKEN>"
+      }
+    }
+  },
+  "outgoingEventsFromParentApp": {
+    "routingMatrix": {
+      "STUDENT_REGISTERED": ["hadirku-student-app", "teacher-app", "operator-app"],
+      "BIODATA_UPDATED": ["hadirku-student-app", "teacher-app", "operator-app"],
+      "ATTENDANCE_ACKNOWLEDGED": ["hadirku-student-app", "teacher-app", "operator-app"],
+      "LEAVE_SUBMITTED": ["hadirku-student-app", "teacher-app", "operator-app"],
+      "ALPHA_CLARIFIED": ["hadirku-student-app", "teacher-app", "operator-app"],
+      "MESSAGE_SENT": ["hadirku-student-app", "teacher-app", "operator-app"],
+      "PARENT_PROFILE_UPDATED": ["hadirku-student-app", "teacher-app", "operator-app"]
+    }
+  },
+  "incomingDeltasToParentApp": [
+    "STUDENT_REGISTERED",
+    "BIODATA_UPDATED",
+    "FACE_ENROLLED",
+    "ATTENDANCE_CHECKIN",
+    "ATTENDANCE_CHECKOUT",
+    "LEAVE_SUBMITTED",
+    "LEAVE_REVIEWED",
+    "ALPHA_CLARIFIED",
+    "MESSAGE_SENT",
+    "TEACHER_PARENT_MESSAGE",
+    "STUDENT_MASTER_UPDATED",
+    "SCHOOL_SETTINGS_UPDATED"
+  ],
+  "accessControlRules": {
+    "parent-app": "Pantau anak terhubung berdasarkan studentId / nis pada schoolCode SDN4KRO; konfirmasi kehadiran, ajukan ijin/sakit, klarifikasi alpha, kirim pesan ke Guru Kelas/Siswa, dan terima pembaruan otomatis dari Siswa, Guru, serta Operator.",
+    "hadirku-student-app": "Baca/tulis data milik sendiri berdasarkan studentId / nis",
+    "teacher-app": "Baca & kelola data siswa sesuai className; kirim LEAVE_REVIEWED dan TEACHER_PARENT_MESSAGE",
+    "operator-app": "Akses penuh seluruh data sekolah dalam schoolCode SDN4KRO; kirim STUDENT_MASTER_UPDATED dan SCHOOL_SETTINGS_UPDATED"
+  }
+}

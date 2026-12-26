@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "ParentUser": {
+      "title": "ParentUser",
+      "description": "Authenticated parent profile and private contact details isolated per user UID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning parent."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Full display name of the parent or guardian."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Normalized WhatsApp phone number of the parent."
+        },
+        "relation": {
+          "type": "string",
+          "enum": ["Ayah", "Ibu", "Wali"],
+          "description": "Relationship to linked children."
+        },
+        "schoolCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "School ecosystem code."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified account email from Firebase Auth."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": ["ownerId", "displayName", "relation", "schoolCode", "createdAt", "updatedAt"]
+    },
+    "LinkedStudent": {
+      "title": "LinkedStudent",
+      "description": "Child record linked to the authenticated parent account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "nisn": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["L", "P"]
+        },
+        "parentName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "parentContact": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "rollNumber", "className", "createdAt", "updatedAt"]
+    },
+    "AttendanceEntry": {
+      "title": "AttendanceEntry",
+      "description": "Daily attendance record for a linked child (excludes binary attachments).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Present", "Absent", "Sick", "Permit"]
+        },
+        "method": {
+          "type": "string",
+          "enum": ["QR", "RFID", "FACE", "MANUAL"]
+        },
+        "scanTime": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "pulangTime": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "minutesLate": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "recordedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "parentAcknowledgedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "parentAcknowledgedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "studentId", "date", "status", "method", "createdAt", "updatedAt"]
+    },
+    "LeaveEntry": {
+      "title": "LeaveEntry",
+      "description": "Sick or permit leave request submitted by parent for a linked child.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "type": {
+          "type": "string",
+          "enum": ["Sick", "Permit"]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "submittedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Rejected"]
+        },
+        "teacherNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "studentId", "date", "type", "reason", "submittedBy", "status", "createdAt", "updatedAt"]
+    },
+    "MessageEntry": {
+      "title": "MessageEntry",
+      "description": "Two-way message record scoped to the authenticated parent account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["Teacher", "Parent", "Student", "Operator"]
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "recipient": {
+          "type": "string",
+          "enum": ["teacher", "student", "all"]
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "studentId", "date", "senderRole", "senderName", "message", "read", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ParentUser" },
+      "description": "Owner-only parent profile document."
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/LinkedStudent" },
+      "description": "Children linked to the authenticated parent account."
+    },
+    "/users/{userId}/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceEntry" },
+      "description": "Daily attendance records synced for the parent's linked children."
+    },
+    "/users/{userId}/leaveRequests/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveEntry" },
+      "description": "Leave requests submitted by the parent."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/MessageEntry" },
+      "description": "Messages between parent, homeroom teacher, student, and operator."
+    }
+  }
+}
